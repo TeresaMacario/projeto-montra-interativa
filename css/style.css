@@ -107,3 +107,32 @@
     width: 100%;
   }
 }
+
+/* Ajuste da visualização da realidade aumentada */
+.ar-container {
+  position: relative;
+  width: 100%;
+  height: 65vh;
+  min-height: 350px;
+  max-height: 600px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #29231e;
+}
+
+.ar-container a-scene {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.ar-container canvas {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+}
+
+.ar-container video {
+  object-fit: cover !important;
+}
