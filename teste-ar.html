@@ -117,29 +117,41 @@
     </a-entity>
   </a-scene>
 
-  <script>
-    const scene = document.querySelector("a-scene");
-    const mensagem = document.getElementById("mensagem");
+ 
+<script>
+  const scene = document.querySelector("a-scene");
+  const mensagem = document.getElementById("mensagem");
 
-    scene.addEventListener("arReady", () => {
+  scene.addEventListener("arReady", () => {
+    const video = document.querySelector("video");
+
+    if (video) {
       mensagem.textContent =
-        "Câmara ativa. Aponta para a fotografia original da montra.";
-    });
+        "Câmara: " +
+        video.videoWidth + " x " +
+        video.videoHeight +
+        " | Ecrã: " +
+        window.innerWidth + " x " +
+        window.innerHeight;
+    } else {
+      mensagem.textContent = "Câmara ativa, mas vídeo não encontrado.";
+    }
+  });
 
-    scene.addEventListener("arError", () => {
-      mensagem.textContent =
-        "Não foi possível iniciar a realidade aumentada.";
-    });
+  scene.addEventListener("arError", () => {
+    mensagem.textContent = "Erro ao iniciar a realidade aumentada.";
+  });
 
-    const alvo = document.querySelector("[mindar-image-target]");
+  const alvo = document.querySelector("[mindar-image-target]");
 
-    alvo.addEventListener("targetFound", () => {
-      mensagem.textContent = "Montra reconhecida!";
-    });
+  alvo.addEventListener("targetFound", () => {
+    mensagem.textContent = "Montra reconhecida!";
+  });
 
-    alvo.addEventListener("targetLost", () => {
-      mensagem.textContent = "Aponta novamente para a montra.";
-    });
-  </script>
+  alvo.addEventListener("targetLost", () => {
+    mensagem.textContent = "Aponta novamente para a montra.";
+  });
+</script>
+
 </body>
 </html>
