@@ -28,7 +28,9 @@ main{width:min(1120px,calc(100% - 40px));margin:0 auto}
 .hotspot:before{content:"";position:absolute;inset:-6px;border:1px solid #fff9;border-radius:50%;animation:pulse 2.2s infinite}
 .hotspot span{font-size:12px;font-weight:700;letter-spacing:.3px}
 .hotspot:hover,.hotspot:focus-visible{background:#71472d;transform:translate(-50%,-50%) scale(1.12);outline:2px solid #fff;outline-offset:3px}
-.hotspot-light{left:49%;top:9%}.hotspot-display{left:50%;top:53%}.hotspot-colour{left:84%;top:39%}.hotspot-layout{left:49%;top:78%}
+.hotspot-light1{left:25.5%;top:8%}.hotspot-light2{left:48.5%;top:8%}.hotspot-light3{left:72.5%;top:8%}
+.hotspot-leftbag{left:28%;top:55%}.hotspot-centerbag{left:49%;top:39%}.hotspot-rightbag{left:72%;top:58%}
+.hotspot-shelves{left:49%;top:66%}.hotspot-panels{left:84%;top:48%}.hotspot-colours{left:15%;top:45%}
 .image-caption{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#211c18c9;color:#fff;padding:8px 12px;font-size:8px;letter-spacing:1.3px}
 .interaction-hint{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px;margin:16px 0 24px}
 .hint-icon{color:var(--accent);font-size:18px}
