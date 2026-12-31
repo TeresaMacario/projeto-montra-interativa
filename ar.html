@@ -26,11 +26,11 @@
     #topicTip{margin-top:14px;padding:13px;border-left:3px solid #a77c51;background:#f3eadd;font-size:13px;line-height:1.5}
     #topicTip strong{display:block;font-size:10px;letter-spacing:1px;margin-bottom:5px}
     video,canvas{max-width:none!important}
-  </style>
+  #arPoints{position:fixed;z-index:25;inset:0;pointer-events:none;display:none}#arPoints.visible{display:block}.ar-point{position:absolute;transform:translate(-50%,-50%);width:48px;height:48px;border:2px solid #fff;border-radius:50%;background:#8b6848;color:#fff;font-size:16px;font-weight:700;box-shadow:0 3px 14px #0008;pointer-events:auto;touch-action:manipulation}</style>
 </head>
 <body>
   <div id="status">A preparar a câmara… Aponta para a fotografia da montra.</div>
-  <button id="back" type="button" onclick="history.back()">Voltar à atividade</button>
+  <button id="back" type="button" onclick="history.back()">Voltar à atividade</button><div id="arPoints"><button class="ar-point" style="left:25%;top:28%" data-topic="lighting">01</button><button class="ar-point" style="left:50%;top:28%" data-topic="lighting">01</button><button class="ar-point" style="left:75%;top:28%" data-topic="lighting">01</button><button class="ar-point" style="left:27%;top:53%" data-topic="leftbag">02</button><button class="ar-point" style="left:50%;top:49%" data-topic="centerbag">03</button><button class="ar-point" style="left:73%;top:53%" data-topic="rightbag">04</button><button class="ar-point" style="left:50%;top:75%" data-topic="shelves">05</button><button class="ar-point" style="left:84%;top:43%" data-topic="panels">06</button><button class="ar-point" style="left:16%;top:43%" data-topic="colours">07</button></div>
 
   <section id="topicPanel" role="dialog" aria-modal="true" aria-labelledby="topicTitle">
     <button id="topicClose" type="button" aria-label="Fechar conteúdo">×</button>
@@ -58,13 +58,7 @@
 
     <a-camera position="0 0 0" look-controls="enabled:false" cursor="rayOrigin: mouse; fuse: false" raycaster="objects: .hotspot-hit"></a-camera>
 
-    <a-entity mindar-image-target="targetIndex: 0" id="trackedMontra">
-      <!-- Marcadores ancorados à imagem reconhecida. Toca num número para abrir o conteúdo. -->
-      <a-entity class="hotspot" data-topic="lighting" position="-0.30 0.34 0.02">
-        <a-circle class="hotspot-hit" radius="0.075" color="#8b6848" material="shader:flat" side="double"></a-circle>
-        <a-text value="01" align="center" color="#ffffff" width="0.8" position="0 0 0.012" scale="1.5 1.5 1.5"></a-text>
-      </a-entity>
-      <a-entity class="hotspot" data-topic="lighting" position="0 0.34 0.02">
+    <a-entity mindar-image-target="targetIndex: 0" id="trackedMontra"></a-entity>     <a-entity class="hotspot" data-topic="lighting" position="0 0.34 0.02">
         <a-circle radius="0.055" color="#8b6848" material="shader:flat" side="double"></a-circle>
         <a-text value="01" align="center" color="#ffffff" width="0.22" position="0 0 0.006"></a-text>
       </a-entity>
@@ -103,36 +97,24 @@
     const statusBox=document.getElementById("status");
     const scene=document.querySelector("a-scene");
     const target=document.getElementById("trackedMontra");
+    const points=document.getElementById("arPoints");
     const panel=document.getElementById("topicPanel");
-    const closePanel=()=>panel.classList.remove("open");
-
     function showTopic(key){
       const topic=window.MONTRA_TOPICS && window.MONTRA_TOPICS[key];
-      if(!topic)return;
+      if(!topic){statusBox.textContent="Não foi possível carregar este conteúdo.";return;}
       document.getElementById("topicIndex").textContent=topic.index+" / ÁREA DE APRENDIZAGEM · "+topic.category;
       document.getElementById("topicTitle").textContent=topic.title;
       document.getElementById("topicIntro").textContent=topic.intro;
-      const fillList=(id,items)=>{
-        const list=document.getElementById(id);
-        list.replaceChildren(...items.map(value=>{const li=document.createElement("li");li.textContent=value;return li;}));
-      };
-      fillList("topicGood",topic.good);
-      fillList("topicAvoid",topic.avoid);
+      function fill(id,items){const el=document.getElementById(id);el.replaceChildren(...items.map(t=>{const li=document.createElement("li");li.textContent=t;return li;}));}
+      fill("topicGood",topic.good);fill("topicAvoid",topic.avoid);
       document.querySelector("#topicTip span").textContent=topic.tip;
       panel.classList.add("open");
     }
-
-    document.querySelectorAll(".hotspot").forEach(point=>{
-      const hit=point.querySelector(".hotspot-hit");
-      if(hit) hit.addEventListener("click",()=>showTopic(point.dataset.topic));
-      point.addEventListener("click",()=>showTopic(point.dataset.topic));
-    });
-    document.getElementById("topicClose").addEventListener("click",closePanel);
-
-    scene.addEventListener("arReady",()=>{statusBox.textContent="Câmara ativa. Procura a fotografia da montra.";});
-    scene.addEventListener("arError",()=>{statusBox.textContent="Não foi possível iniciar a câmara. Confirma as permissões do telemóvel.";});
-    target.addEventListener("targetFound",()=>{statusBox.textContent="Montra reconhecida! Toca nos pontos numerados para explorar.";});
-    target.addEventListener("targetLost",()=>{statusBox.textContent="Fotografia não detetada. Volta a apontar a câmara para a montra.";closePanel();});
-  </script>
-</body>
+    points.querySelectorAll("button").forEach(btn=>btn.addEventListener("click",()=>showTopic(btn.dataset.topic)));
+    document.getElementById("topicClose").addEventListener("click",()=>panel.classList.remove("open"));
+    scene.addEventListener("arReady",()=>statusBox.textContent="Câmara ativa. Aponta para a fotografia da montra.");
+    scene.addEventListener("arError",()=>statusBox.textContent="Não foi possível iniciar a câmara. Confirma as permissões do telemóvel.");
+    target.addEventListener("targetFound",()=>{statusBox.textContent="Montra reconhecida! Seleciona os pontos numerados.";points.classList.add("visible");});
+    target.addEventListener("targetLost",()=>{statusBox.textContent="Fotografia não detetada. Volta a apontar a câmara para a montra.";points.classList.remove("visible");panel.classList.remove("open");});
+  </script></body>
 </html>
