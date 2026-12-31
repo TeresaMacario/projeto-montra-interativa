@@ -56,15 +56,13 @@
     vr-mode-ui="enabled: false"
     device-orientation-permission-ui="enabled: false">
 
-    <a-camera position="0 0 0" look-controls="enabled:false">
-      <a-cursor rayOrigin="mouse" fuse="false" raycaster="objects: .hotspot"></a-cursor>
-    </a-camera>
+    <a-camera position="0 0 0" look-controls="enabled:false" cursor="rayOrigin: mouse; fuse: false" raycaster="objects: .hotspot-hit"></a-camera>
 
     <a-entity mindar-image-target="targetIndex: 0" id="trackedMontra">
       <!-- Marcadores ancorados à imagem reconhecida. Toca num número para abrir o conteúdo. -->
       <a-entity class="hotspot" data-topic="lighting" position="-0.30 0.34 0.02">
-        <a-circle radius="0.055" color="#8b6848" material="shader:flat" side="double"></a-circle>
-        <a-text value="01" align="center" color="#ffffff" width="0.22" position="0 0 0.006"></a-text>
+        <a-circle class="hotspot-hit" radius="0.075" color="#8b6848" material="shader:flat" side="double"></a-circle>
+        <a-text value="01" align="center" color="#ffffff" width="0.8" position="0 0 0.012" scale="1.5 1.5 1.5"></a-text>
       </a-entity>
       <a-entity class="hotspot" data-topic="lighting" position="0 0.34 0.02">
         <a-circle radius="0.055" color="#8b6848" material="shader:flat" side="double"></a-circle>
@@ -76,27 +74,27 @@
       </a-entity>
       <a-entity class="hotspot" data-topic="leftbag" position="-0.29 -0.02 0.025">
         <a-circle radius="0.055" color="#8b6848" material="shader:flat" side="double"></a-circle>
-        <a-text value="02" align="center" color="#ffffff" width="0.22" position="0 0 0.006"></a-text>
+        <a-text value="02" align="center" color="#ffffff" width="0.8" position="0 0 0.012" scale="1.5 1.5 1.5"></a-text>
       </a-entity>
       <a-entity class="hotspot" data-topic="centerbag" position="0 0.02 0.025">
         <a-circle radius="0.055" color="#8b6848" material="shader:flat" side="double"></a-circle>
-        <a-text value="03" align="center" color="#ffffff" width="0.22" position="0 0 0.006"></a-text>
+        <a-text value="03" align="center" color="#ffffff" width="0.8" position="0 0 0.012" scale="1.5 1.5 1.5"></a-text>
       </a-entity>
       <a-entity class="hotspot" data-topic="rightbag" position="0.29 -0.02 0.025">
         <a-circle radius="0.055" color="#8b6848" material="shader:flat" side="double"></a-circle>
-        <a-text value="04" align="center" color="#ffffff" width="0.22" position="0 0 0.006"></a-text>
+        <a-text value="04" align="center" color="#ffffff" width="0.8" position="0 0 0.012" scale="1.5 1.5 1.5"></a-text>
       </a-entity>
       <a-entity class="hotspot" data-topic="shelves" position="0 -0.25 0.025">
         <a-circle radius="0.055" color="#8b6848" material="shader:flat" side="double"></a-circle>
-        <a-text value="05" align="center" color="#ffffff" width="0.22" position="0 0 0.006"></a-text>
+        <a-text value="05" align="center" color="#ffffff" width="0.8" position="0 0 0.012" scale="1.5 1.5 1.5"></a-text>
       </a-entity>
       <a-entity class="hotspot" data-topic="panels" position="0.39 0.17 0.025">
         <a-circle radius="0.055" color="#8b6848" material="shader:flat" side="double"></a-circle>
-        <a-text value="06" align="center" color="#ffffff" width="0.22" position="0 0 0.006"></a-text>
+        <a-text value="06" align="center" color="#ffffff" width="0.8" position="0 0 0.012" scale="1.5 1.5 1.5"></a-text>
       </a-entity>
       <a-entity class="hotspot" data-topic="colours" position="-0.39 0.17 0.025">
         <a-circle radius="0.055" color="#8b6848" material="shader:flat" side="double"></a-circle>
-        <a-text value="07" align="center" color="#ffffff" width="0.22" position="0 0 0.006"></a-text>
+        <a-text value="07" align="center" color="#ffffff" width="0.8" position="0 0 0.012" scale="1.5 1.5 1.5"></a-text>
       </a-entity>
     </a-entity>
   </a-scene>
@@ -125,6 +123,8 @@
     }
 
     document.querySelectorAll(".hotspot").forEach(point=>{
+      const hit=point.querySelector(".hotspot-hit");
+      if(hit) hit.addEventListener("click",()=>showTopic(point.dataset.topic));
       point.addEventListener("click",()=>showTopic(point.dataset.topic));
     });
     document.getElementById("topicClose").addEventListener("click",closePanel);
