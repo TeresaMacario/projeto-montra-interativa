@@ -1,3 +1,4 @@
+
 (() => {
   const backdrop = document.getElementById("modalBackdrop");
   const closeButton = document.getElementById("modalClose");
@@ -8,10 +9,10 @@
   const normalShowcase = document.getElementById("normalShowcase");
   const arStatus = document.getElementById("arStatus");
   const scene = document.querySelector("a-scene");
+  const nftTarget = document.querySelector("a-nft");
 
   let lastTrigger = null;
   let arStarted = false;
-  let markersCreated = false;
 
   function openTopic(key, trigger) {
     const topic = window.MONTRA_TOPICS[key];
@@ -55,7 +56,7 @@
     }
   }
 
-  // Marcadores da versão tradicional da montra
+  // Pontos da montra tradicional
   document.querySelectorAll("[data-topic]").forEach(button => {
     button.addEventListener("click", () => {
       openTopic(button.dataset.topic, button);
@@ -70,197 +71,83 @@
   });
 
   document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && !backdrop.hidden) closeTopic();
+    if (event.key === "Escape" && !backdrop.hidden) {
+      closeTopic();
+    }
   });
 
-  // Posições dos marcadores na imagem reconhecida
-  const arMarkers = [
-    { topic: "lighting", label: "01", x: -0.245, y: 0.336 },
-    { topic: "lighting", label: "01", x: -0.015, y: 0.336 },
-    { topic: "lighting", label: "01", x: 0.225, y: 0.336 },
-    { topic: "leftbag", label: "02", x: -0.22, y: -0.04 },
-    { topic: "centerbag", label: "03", x: -0.01, y: 0.088 },
-    { topic: "rightbag", label: "04", x: 0.22, y: -0.064 },
-    { topic: "shelves", label: "05", x: -0.01, y: -0.128 },
-    { topic: "panels", label: "06", x: 0.34, y: 0.016 },
-    { topic: "colours", label: "07", x: -0.35, y: 0.04 }
-  ];
-
-  function createARMarkers() {
-    if (markersCreated) return;
-
-    const target = document.querySelector(
-      "[mindar-image-target='targetIndex: 0']"
-    );
-
-    if (!target) {
-      console.error("Não foi encontrado o alvo da imagem.");
-      return;
-    }
-
-    arMarkers.forEach(marker => {
-      const point = document.createElement("a-entity");
-
-      point.setAttribute("position", {
-        x: marker.x,
-        y: marker.y,
-        z: 0.035
-      });
-
-      point.setAttribute("geometry", {
-        primitive: "sphere",
-        radius: 0.045
-      });
-
-      point.setAttribute("material", {
-        color: "#a66a3f",
-        metalness: 0.1,
-        roughness: 0.5
-      });
-
-      point.setAttribute("class", "ar-hotspot");
-      point.setAttribute("data-topic", marker.topic);
-      point.setAttribute("animation__scale", {
-        property: "scale",
-        from: "1 1 1",
-        to: "1.18 1.18 1.18",
-        dur: 1000,
-        direction: "alternate",
-        loop: true
-      });
-
-      point.addEventListener("click", () => {
-        openTopic(marker.topic, null);
-      });
-
-      const label = document.createElement("a-text");
-      label.setAttribute("value", marker.label);
-      label.setAttribute("align", "center");
-      label.setAttribute("color", "#ffffff");
-      label.setAttribute("width", "0.35");
-      label.setAttribute("position", "0 0 0.05");
-      label.setAttribute("side", "double");
-
-      point.appendChild(label);
-      target.appendChild(point);
+  // Eventos de reconhecimento da fotografia
+  if (nftTarget) {
+    nftTarget.addEventListener("markerFound", () => {
+      arStatus.textContent =
+        "Montra reconhecida! A imagem foi detetada pela câmara.";
     });
 
-    markersCreated = true;
+    nftTarget.addEventListener("markerLost", () => {
+      arStatus.textContent =
+        "Imagem não detetada. Volta a apontar para a fotografia da montra.";
+    });
   }
 
-  function prepareCameraCursor() {
-    const camera = scene.querySelector("a-camera");
-    if (!camera || camera.querySelector("[ar-cursor]")) return;
+  // Carregamento dos marcadores NFT
+  window.addEventListener("arjs-nft-loaded", () => {
+    arStatus.textContent =
+      "Marcador carregado. Aponta a câmara para a fotografia original.";
+  });
 
-    const cursor = document.createElement("a-entity");
-    cursor.setAttribute("ar-cursor", "");
-    cursor.setAttribute("cursor", {
-      fuse: true,
-      fuseTimeout: 800
-    });
-    cursor.setAttribute("raycaster", {
-      objects: ".ar-hotspot",
-      far: 2
-    });
+  // Estado da câmara
+  window.addEventListener("camera-init", () => {
+    arStarted = true;
+    arStatus.textContent =
+      "Câmara ativa. Aponta para a fotografia original da montra.";
+  });
 
-    camera.appendChild(cursor);
-  }
+  window.addEventListener("camera-error", () => {
+    arStatus.textContent =
+      "Não foi possível aceder à câmara. Verifica as permissões do navegador.";
+    startButton.disabled = false;
+  });
 
-  async function startAR() {
-    if (!scene) {
-      arStatus.textContent = "Não foi possível carregar a experiência AR.";
+  function startAR() {
+    if (!scene || !nftTarget) {
+      arStatus.textContent =
+        "Não foi possível carregar a experiência AR.";
       return;
     }
 
     startButton.disabled = true;
-    arStatus.textContent = "A preparar a câmara...";
+    arStatus.textContent = "A preparar a experiência e a câmara...";
 
     arContainer.hidden = false;
     normalShowcase.hidden = true;
 
-    prepareCameraCursor();
+    // Dá tempo ao navegador para apresentar a cena
+    requestAnimationFrame(() => {
+      if (scene.resize) scene.resize();
+    });
 
-    try {
-      if (!scene.hasLoaded) {
-        await new Promise(resolve => {
-          scene.addEventListener("loaded", resolve, { once: true });
-        });
-      }
-
-            const system = scene.systems["mindar-image-system"];
-
-      if (!system) {
-        throw new Error("Sistema de reconhecimento não encontrado.");
-      }
-
-      // Dá tempo ao navegador para apresentar a cena AR
-      await new Promise(resolve => {
-        requestAnimationFrame(() => {
-          requestAnimationFrame(resolve);
-        });
-      });
-
-      // Atualiza as dimensões da imagem da câmara
-      if (scene.renderer) {
-        scene.renderer.setSize(
-          arContainer.clientWidth,
-          arContainer.clientHeight
-        );
-      }
-
-      await system.start();
-      arStarted = true;
-      arStatus.textContent =
-        "Câmara ativa. Aponta para a fotografia original da montra.";
-
-    } catch (error) {
-      console.error("Erro ao iniciar a experiência AR:", error);
-      arStatus.textContent =
-        "Não foi possível iniciar a câmara. Verifica as permissões do navegador e tenta novamente.";
-      arContainer.hidden = true;
-      normalShowcase.hidden = false;
-      startButton.disabled = false;
-    }
+    // O AR.js inicia a câmara automaticamente
+    // quando a cena é apresentada.
   }
 
-  async function stopAR() {
-    if (arStarted && scene.systems["mindar-image-system"]) {
-      try {
-        await scene.systems["mindar-image-system"].stop();
-      } catch (error) {
-        console.warn("Não foi possível parar a câmara:", error);
-      }
+  function stopAR() {
+    const video = document.querySelector("#arContainer video");
+
+    if (video && video.srcObject) {
+      video.srcObject.getTracks().forEach(track => track.stop());
+      video.srcObject = null;
     }
 
     arStarted = false;
     arContainer.hidden = true;
     normalShowcase.hidden = false;
     startButton.disabled = false;
-    arStatus.textContent = "A experiência está pronta a iniciar.";
+
+    arStatus.textContent =
+      "A experiência está pronta a iniciar.";
   }
 
-  if (startButton) {
-    startButton.addEventListener("click", startAR);
-  }
+  startButton.addEventListener("click", startAR);
+  closeARButton.addEventListener("click", stopAR);
 
-  if (closeARButton) {
-    closeARButton.addEventListener("click", stopAR);
-  }
-
-  const target = document.querySelector(
-    "[mindar-image-target='targetIndex: 0']"
-  );
-
-  if (target) {
-    target.addEventListener("targetFound", () => {
-      createARMarkers();
-      arStatus.textContent =
-        "Montra reconhecida! Explora os marcadores para descobrir os conteúdos.";
-    });
-
-    target.addEventListener("targetLost", () => {
-      arStatus.textContent =
-        "Imagem não detetada. Volta a apontar a câmara para a fotografia.";
-    });
-  }
 })();
