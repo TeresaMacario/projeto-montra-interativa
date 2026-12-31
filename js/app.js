@@ -187,10 +187,25 @@
         });
       }
 
-      const system = scene.systems["mindar-image-system"];
+            const system = scene.systems["mindar-image-system"];
 
       if (!system) {
         throw new Error("Sistema de reconhecimento não encontrado.");
+      }
+
+      // Dá tempo ao navegador para apresentar a cena AR
+      await new Promise(resolve => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(resolve);
+        });
+      });
+
+      // Atualiza as dimensões da imagem da câmara
+      if (scene.renderer) {
+        scene.renderer.setSize(
+          arContainer.clientWidth,
+          arContainer.clientHeight
+        );
       }
 
       await system.start();
