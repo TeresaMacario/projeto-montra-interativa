@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#29231e">
+  <meta name="description" content="Experiência interativa de visual merchandising para alunos do 10.º ano.">
+  <title>Montra Interativa | Laboratório de Visual Merchandising</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Montra Interativa — início">
+      <span class="brand-mark">MI</span>
+      <span><strong>MONTRA INTERATIVA</strong><small>Laboratório de Visual Merchandising</small></span>
+    </a>
+    <span class="course-tag">FORMAÇÃO · 10.º ANO</span>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div class="eyebrow">EXPERIÊNCIA DE APRENDIZAGEM</div>
+      <h1>Observa. Explora. Aprende.</h1>
+      <p>Explora a montra e seleciona os pontos assinalados para descobrires como a iluminação, a exposição e a cor influenciam a apresentação dos produtos.</p>
+    </section>
+
+    <section class="workspace" aria-label="Montra virtual interativa">
+      <div class="workspace-heading">
+        <div>
+          <span class="section-kicker">01 / EXPLORAÇÃO</span>
+          <h2>Montra de boutique</h2>
+        </div>
+        <span class="live-label"><i></i> MONTRA VIRTUAL</span>
+      </div>
+
+      <div class="showcase-frame">
+        <div class="showcase-image" id="showcase">
+          <img src="assets/montra.webp" alt="Montra de boutique com três malas expostas em prateleiras, iluminação quente e decoração em tons neutros." draggable="false">
+          <button class="hotspot hotspot-light" data-topic="lighting" aria-label="Explorar iluminação"><span>01</span></button>
+          <button class="hotspot hotspot-display" data-topic="display" aria-label="Explorar exposição dos produtos"><span>02</span></button>
+          <button class="hotspot hotspot-colour" data-topic="colour" aria-label="Explorar cores e ambiente"><span>03</span></button>
+          <button class="hotspot hotspot-layout" data-topic="layout" aria-label="Explorar composição e organização"><span>04</span></button>
+          <div class="image-caption">SELECIONA UM DOS PONTOS PARA EXPLORAR</div>
+        </div>
+      </div>
+
+      <div class="interaction-hint"><span class="hint-icon">↗</span> Toca nos marcadores numerados para abrir os conteúdos de aprendizagem.</div>
+
+      <div class="topic-grid" aria-label="Áreas de aprendizagem">
+        <button class="topic-card" data-topic="lighting"><span class="topic-number">01</span><span class="topic-icon">✳</span><span class="topic-name">Iluminação</span><span class="topic-desc">Luz, foco e destaque</span><span class="topic-arrow">↗</span></button>
+        <button class="topic-card" data-topic="display"><span class="topic-number">02</span><span class="topic-icon">▱</span><span class="topic-name">Exposição</span><span class="topic-desc">Alturas e apresentação</span><span class="topic-arrow">↗</span></button>
+        <button class="topic-card" data-topic="colour"><span class="topic-number">03</span><span class="topic-icon">◒</span><span class="topic-name">Cores</span><span class="topic-desc">Harmonia e ambiente</span><span class="topic-arrow">↗</span></button>
+        <button class="topic-card" data-topic="layout"><span class="topic-number">04</span><span class="topic-icon">▦</span><span class="topic-name">Composição</span><span class="topic-desc">Equilíbrio e hierarquia</span><span class="topic-arrow">↗</span></button>
+      </div>
+    </section>
+
+    <section class="learning-note">
+      <div class="note-symbol">i</div>
+      <div><strong>Como aprender nesta atividade</strong><p>Em cada área vais encontrar o que está bem aplicado nesta montra, recomendações para uma boa apresentação e práticas que deves evitar. No final, testa os teus conhecimentos.</p></div>
+    </section>
+
+    <section class="challenge" id="challenge">
+      <div class="challenge-head"><div><span class="section-kicker">02 / VERIFICAÇÃO</span><h2>Desafio rápido</h2></div><span class="challenge-count">1 pergunta</span></div>
+      <p class="question">Qual é a principal vantagem de utilizar focos de luz direcionados para os produtos?</p>
+      <div class="answers" role="group" aria-label="Escolhe uma resposta">
+        <button class="answer" data-correct="false">A. Iluminar todas as zonas exatamente da mesma forma.</button>
+        <button class="answer" data-correct="true">B. Destacar os produtos e orientar o olhar do cliente.</button>
+        <button class="answer" data-correct="false">C. Tornar as cores dos produtos menos visíveis.</button>
+      </div>
+      <p class="feedback" id="feedback" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer><span>MONTRA INTERATIVA</span><span>Aprender através da observação e da exploração</span></footer>
+
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <section class="learning-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" aria-label="Fechar conteúdo">×</button>
+      <div class="modal-topline"><span id="modalIndex">01 / ÁREA DE APRENDIZAGEM</span><span class="modal-pill">EXPLORAÇÃO</span></div>
+      <div class="modal-category" id="modalCategory"></div>
+      <h2 id="modalTitle"></h2>
+      <p class="modal-intro" id="modalIntro"></p>
+      <div class="modal-section good"><div class="modal-section-title"><span>✓</span> O que está bem aplicado</div><ul id="modalGood"></ul></div>
+      <div class="modal-section avoid"><div class="modal-section-title"><span>!</span> O que deves evitar</div><ul id="modalAvoid"></ul></div>
+      <div class="modal-tip"><strong>IDEIA-CHAVE</strong><p id="modalTip"></p></div>
+      <button class="modal-done" id="modalDone">Concluído · Continuar a explorar</button>
+    </section>
+  </div>
+
+  <script src="js/conteudos.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
