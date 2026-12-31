@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="pt-PT">
 <head>
@@ -7,6 +8,8 @@
   <meta name="description" content="Experiência interativa de visual merchandising para alunos do 10.º ano.">
   <title>Montra Interativa | Laboratório de Visual Merchandising</title>
   <link rel="stylesheet" href="css/style.css">
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -33,7 +36,37 @@
         <span class="live-label"><i></i> MONTRA VIRTUAL</span>
       </div>
 
-      <div class="showcase-frame">
+      <div class="ar-intro">
+        <h3>Explora a montra em realidade aumentada</h3>
+        <p>Ativa a câmara e aponta para a fotografia original da montra. Quando for reconhecida, poderás explorar os pontos de aprendizagem.</p>
+        <button id="startAR" class="ar-start">Iniciar experiência AR</button>
+        <p id="arStatus" class="ar-status" aria-live="polite">A experiência está pronta a iniciar.</p>
+      </div>
+
+      <div id="arContainer" class="ar-container" hidden>
+        <button id="closeAR" class="ar-close" type="button">Fechar câmara</button>
+        <a-scene
+          mindar-image="imageTargetSrc: assets/target.mind; autoStart: false; uiLoading: no; uiScanning: no; uiError: no;"
+          embedded
+          color-space="sRGB"
+          renderer="colorManagement: true, physicallyCorrectLights: true"
+          vr-mode-ui="enabled: false"
+          device-orientation-permission-ui="enabled: false">
+
+          <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+          <a-entity mindar-image-target="targetIndex: 0">
+            <a-plane
+              position="0 0 0"
+              width="1"
+              height="0.8"
+              material="opacity: 0; transparent: true">
+            </a-plane>
+          </a-entity>
+        </a-scene>
+      </div>
+
+      <div class="showcase-frame" id="normalShowcase">
         <div class="showcase-image" id="showcase">
           <img src="assets/montra.webp" alt="Montra de boutique com três malas expostas em prateleiras, iluminação quente e decoração em tons neutros." draggable="false">
           <button class="hotspot hotspot-light1" data-topic="lighting" aria-label="Explorar foco de iluminação esquerdo"><span>01</span></button>
@@ -66,8 +99,7 @@
       <div class="note-symbol">i</div>
       <div><strong>Como aprender nesta atividade</strong><p>Em cada área vais encontrar o que está bem aplicado nesta montra, recomendações para uma boa apresentação e práticas que deves evitar. Explora cada área ao teu ritmo e descobre os princípios de uma boa apresentação visual.</p></div>
     </section>
-
-      </main>
+  </main>
 
   <footer><span>MONTRA INTERATIVA</span><span>Aprender através da observação e da exploração</span></footer>
 
