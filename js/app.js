@@ -3,16 +3,15 @@
   const backdrop = document.getElementById("modalBackdrop");
   const closeButton = document.getElementById("modalClose");
   const doneButton = document.getElementById("modalDone");
+
   const startButton = document.getElementById("startAR");
   const closeARButton = document.getElementById("closeAR");
   const arContainer = document.getElementById("arContainer");
+  const arFrame = document.getElementById("arFrame");
   const normalShowcase = document.getElementById("normalShowcase");
   const arStatus = document.getElementById("arStatus");
-  const scene = document.querySelector("a-scene");
-  const nftTarget = document.querySelector("a-nft");
 
   let lastTrigger = null;
-  let arStarted = false;
 
   function openTopic(key, trigger) {
     const topic = window.MONTRA_TOPICS[key];
@@ -56,7 +55,6 @@
     }
   }
 
-  // Pontos da montra tradicional
   document.querySelectorAll("[data-topic]").forEach(button => {
     button.addEventListener("click", () => {
       openTopic(button.dataset.topic, button);
@@ -76,78 +74,26 @@
     }
   });
 
-  // Eventos de reconhecimento da fotografia
-  if (nftTarget) {
-    nftTarget.addEventListener("markerFound", () => {
-      arStatus.textContent =
-        "Montra reconhecida! A imagem foi detetada pela câmara.";
-    });
-
-    nftTarget.addEventListener("markerLost", () => {
-      arStatus.textContent =
-        "Imagem não detetada. Volta a apontar para a fotografia da montra.";
-    });
-  }
-
-  // Carregamento dos marcadores NFT
-  window.addEventListener("arjs-nft-loaded", () => {
-    arStatus.textContent =
-      "Marcador carregado. Aponta a câmara para a fotografia original.";
-  });
-
-  // Estado da câmara
-  window.addEventListener("camera-init", () => {
-    arStarted = true;
-    arStatus.textContent =
-      "Câmara ativa. Aponta para a fotografia original da montra.";
-  });
-
-  window.addEventListener("camera-error", () => {
-    arStatus.textContent =
-      "Não foi possível aceder à câmara. Verifica as permissões do navegador.";
-    startButton.disabled = false;
-  });
-
   function startAR() {
-    if (!scene || !nftTarget) {
-      arStatus.textContent =
-        "Não foi possível carregar a experiência AR.";
-      return;
-    }
-
     startButton.disabled = true;
     arStatus.textContent = "A preparar a experiência e a câmara...";
 
     arContainer.hidden = false;
     normalShowcase.hidden = true;
 
-    // Dá tempo ao navegador para apresentar a cena
-    requestAnimationFrame(() => {
-      if (scene.resize) scene.resize();
-    });
-
-    // O AR.js inicia a câmara automaticamente
-    // quando a cena é apresentada.
+    arFrame.src = "ar.html";
   }
 
   function stopAR() {
-    const video = document.querySelector("#arContainer video");
+    arFrame.src = "about:blank";
 
-    if (video && video.srcObject) {
-      video.srcObject.getTracks().forEach(track => track.stop());
-      video.srcObject = null;
-    }
-
-    arStarted = false;
     arContainer.hidden = true;
     normalShowcase.hidden = false;
-    startButton.disabled = false;
 
-    arStatus.textContent =
-      "A experiência está pronta a iniciar.";
+    startButton.disabled = false;
+    arStatus.textContent = "A experiência está pronta a iniciar.";
   }
 
   startButton.addEventListener("click", startAR);
   closeARButton.addEventListener("click", stopAR);
-
 })();
